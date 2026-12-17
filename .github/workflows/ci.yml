@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  testes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Tests (100% offline, EN/PT/ES)
+        run: |
+          chmod +x bin/ara1042
+          python -m unittest discover -s tests -v
+      - name: Deterministic demo, example query and chart byte-for-byte
+        run: |
+          ./bin/ara1042 demo
+          ./bin/ara1042 mapear exemplo/consulta.json
+          ./bin/ara1042 grafico /tmp/grafico-1042.svg
+          diff assets/grafico.svg /tmp/grafico-1042.svg
